@@ -13,6 +13,18 @@ const missing = requiredNotes.filter((note) => !recipe.includes(note));
 if (missing.length > 0) {
   throw new Error("missing notes: " + missing.join(", "));
 }
+console.log("notes present:", requiredNotes.length - missing.length, "/", requiredNotes.length);
+
+if (recipe.length !== 995) {
+  throw new Error("recipe length drifted: " + recipe.length);
+}
+const hasControl = [...recipe].some((c) => {
+  const n = c.codePointAt(0) as number;
+  return n < 32 || n === 127;
+});
+if (hasControl) {
+  throw new Error("recipe contains control characters");
+}
 
 mkdirSync(dir, { recursive: true });
 writeFileSync(join(dir, "entry.txt"), recipe + String.fromCharCode(10), "utf8");
