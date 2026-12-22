@@ -44,6 +44,39 @@ if (recipe.length < 1 || recipe.length > 900) {
   throw new Error("Recipe length out of range: " + recipe.length);
 }
 
+let totalDrops = 0;
+for (const note of requiredNotes) {
+  let at = -1;
+  for (let from = 0; ; ) {
+    const found = lowerRecipe.indexOf(note + " ", from);
+    if (found < 0) break;
+    const before = found === 0 ? 32 : lowerRecipe.charCodeAt(found - 1);
+    if (before < 97 || before > 122) {
+      at = found;
+      break;
+    }
+    from = found + 1;
+  }
+  if (at < 0) {
+    throw new Error("Missing dose for note: " + note);
+  }
+  let dose = 0;
+  let digits = 0;
+  for (let i = at + note.length + 1; i < recipe.length; i++) {
+    const code = recipe.charCodeAt(i);
+    if (code < 48 || code > 57) break;
+    dose = dose * 10 + (code - 48);
+    digits++;
+  }
+  if (digits === 0 || dose < 1) {
+    throw new Error("Bad dose for note: " + note);
+  }
+  totalDrops += dose;
+}
+if (totalDrops !== 100) {
+  throw new Error("Total drops must be 100, got " + totalDrops);
+}
+
 mkdirSync(outputDir, { recursive: true });
 writeFileSync(join(outputDir, "entry.txt"), recipe + String.fromCharCode(10));
 console.log("Wrote entry.txt (" + recipe.length + " chars) to " + outputDir);
